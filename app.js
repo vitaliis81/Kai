@@ -56,7 +56,7 @@ function createFurTexture(baseHex, lightHex, darkHex, size = 256) {
   return tex;
 }
 
-// Новогодняя текстура для классического галстука (яркий красный атлас с золотыми диагональными полосами и снежинками)
+// Новогодняя текстура для классического галстука
 function createFestiveTieTexture(size = 256) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -257,7 +257,7 @@ function makeGoldenRetriever() {
   ellipsoid(dog, coatGold, [0, -0.24, 0.88], [0.44, 0.40, 0.50], [0.24, 0, 0], 24);
   ellipsoid(dog, coatMain, [0, 0.12, 1.46], [0.35, 0.35, 0.34], [-0.12, 0, 0], 28);
 
-  // Пышная грудка (сделана чуть компактнее спереди, чтобы галстук лежал поверх шерсти)
+  // Пышная грудка
   const chestGroup = new THREE.Group();
   chestGroup.position.set(0, 0.24, 1.06);
   dog.add(chestGroup);
@@ -285,7 +285,7 @@ function makeGoldenRetriever() {
   }
 
   // =========================================================================
-  // КЛАССИЧЕСКИЙ ЧЕЛОВЕЧЕСКИЙ НОВОГОДНИЙ ГАЛСТУК (воротничок, узел, длинная лопасть)
+  // КЛАССИЧЕСКИЙ ЧЕЛОВЕЧЕСКИЙ НОВОГОДНИЙ ГАЛСТУК (СТРОГО ПОВЕРХ ГРУДИ!)
   // =========================================================================
   const tieNeckBand = new THREE.Mesh(
     new THREE.TorusGeometry(0.355, 0.022, 10, 36),
@@ -295,40 +295,41 @@ function makeGoldenRetriever() {
   tieNeckBand.rotation.set(-0.14, 0, 0);
   dog.add(tieNeckBand);
 
+  // Точка крепления галстука на передней поверхности горла/груди (+Y)
   const tiePivot = new THREE.Group();
-  tiePivot.position.set(0, 0.48, 1.43);
+  tiePivot.position.set(0, 0.51, 1.42);
   dog.add(tiePivot);
 
   // Белые уголки рубашечного воротничка по бокам от узла
   for (const side of [-1, 1]) {
     const collarWing = new THREE.Mesh(
-      new THREE.BoxGeometry(0.13, 0.022, 0.085),
+      new THREE.BoxGeometry(0.14, 0.024, 0.09),
       shirtCollarMat
     );
-    collarWing.position.set(side * 0.085, 0.015, 0.015);
+    collarWing.position.set(side * 0.09, 0.02, 0.02);
     collarWing.rotation.set(0.25, side * 0.35, side * -0.45);
     tiePivot.add(collarWing);
   }
 
-  // Объёмный треугольный узел галстука
-  const knotGeo = new THREE.ConeGeometry(0.082, 0.13, 4);
+  // Объёмный треугольный узел галстука (виндзорский узел)
+  const knotGeo = new THREE.ConeGeometry(0.086, 0.135, 4);
   const tieKnot = new THREE.Mesh(knotGeo, tieFabricMat);
-  tieKnot.position.set(0, 0.045, -0.01);
+  tieKnot.position.set(0, 0.055, -0.01);
   tieKnot.rotation.set(Math.PI, Math.PI * 0.25, 0);
-  tieKnot.scale.set(1.15, 1.0, 0.72);
+  tieKnot.scale.set(1.18, 1.0, 0.75);
   tiePivot.add(tieKnot);
 
-  // Длинная широкая лопасть галстука, свисающая поверх груди между передними лапами
+  // Длинная широкая лопасть галстука (X — ширина, Y — длина, Z — толщина)
   const tieBladeShape = new THREE.Shape();
-  tieBladeShape.moveTo(-0.048, 0);
-  tieBladeShape.lineTo(0.048, 0);
-  tieBladeShape.lineTo(0.125, -0.68);
-  tieBladeShape.lineTo(0, -0.84);
-  tieBladeShape.lineTo(-0.125, -0.68);
+  tieBladeShape.moveTo(-0.052, 0);
+  tieBladeShape.lineTo(0.052, 0);
+  tieBladeShape.lineTo(0.14, -0.72);
+  tieBladeShape.lineTo(0, -0.90);
+  tieBladeShape.lineTo(-0.14, -0.72);
   tieBladeShape.closePath();
 
   const tieBladeGeo = new THREE.ExtrudeGeometry(tieBladeShape, {
-    depth: 0.024,
+    depth: 0.026,
     bevelEnabled: true,
     bevelSegments: 3,
     steps: 1,
@@ -337,16 +338,19 @@ function makeGoldenRetriever() {
   });
 
   const tieBlade = new THREE.Mesh(tieBladeGeo, tieFabricMat);
-  tieBlade.position.set(0, 0.042, -0.05);
-  tieBlade.rotation.set(Math.PI * 0.43, 0, 0);
+  // ВАЖНО: в системе координат собаки +Y — это вперёд (к камере), -Z — это вниз (к лапам).
+  // При rotation.x = +Math.PI * 0.56 вектор -Y лопасти поворачивается в -Z (вниз) и слегка в +Y (вперёд),
+  // благодаря чему весь галстук лежит СНАРУЖИ поверх выпуклой грудки!
+  tieBlade.position.set(0, 0.055, -0.05);
+  tieBlade.rotation.set(Math.PI * 0.56, 0, 0);
   tiePivot.add(tieBlade);
 
-  // Золотой зажим для галстука посередине полотна
+  // Золотой зажим для галстука на лицевой стороне полотна
   const tieClip = new THREE.Mesh(
-    new THREE.BoxGeometry(0.145, 0.024, 0.032),
+    new THREE.BoxGeometry(0.16, 0.026, 0.036),
     goldClipMat
   );
-  tieClip.position.set(0, -0.36, 0.015);
+  tieClip.position.set(0, -0.38, 0.016);
   tieBlade.add(tieClip);
 
   // 2. Передние лапы
