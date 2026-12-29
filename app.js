@@ -56,45 +56,36 @@ function createFurTexture(baseHex, lightHex, darkHex, size = 256) {
   return tex;
 }
 
-// Новогодняя текстура для галстука (праздничная шотландка с золотыми нитями и снежинками)
+// Новогодняя текстура для классического галстука (яркий красный атлас с золотыми диагональными полосами и снежинками)
 function createFestiveTieTexture(size = 256) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
 
-  // Глубокий праздничный красный фон
-  ctx.fillStyle = "#b81422";
+  ctx.fillStyle = "#c91424";
   ctx.fillRect(0, 0, size, size);
 
-  // Зелёные и тёмно-бордовые полосы (тартан)
-  ctx.fillStyle = "rgba(18, 92, 46, 0.55)";
-  for (let i = 0; i < size; i += 48) {
-    ctx.fillRect(i, 0, 18, size);
-    ctx.fillRect(0, i, size, 18);
+  ctx.save();
+  ctx.translate(size / 2, size / 2);
+  ctx.rotate(-Math.PI / 4);
+  ctx.translate(-size, -size);
+
+  for (let i = 0; i < size * 2.5; i += 44) {
+    ctx.fillStyle = "#0e5e2f";
+    ctx.fillRect(0, i, size * 2.5, 16);
+
+    ctx.fillStyle = "#ffd859";
+    ctx.fillRect(0, i - 3, size * 2.5, 3);
+    ctx.fillRect(0, i + 16, size * 2.5, 3);
   }
+  ctx.restore();
 
-  // Тонкие золотые нити
-  ctx.strokeStyle = "#f7d468";
-  ctx.lineWidth = 2;
-  for (let i = 9; i < size; i += 48) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i, size);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(0, i);
-    ctx.lineTo(size, i);
-    ctx.stroke();
-  }
-
-  // Маленькие золотые звёздочки/снежинки в клетках
-  ctx.fillStyle = "#fff3c4";
-  for (let x = 33; x < size; x += 48) {
-    for (let y = 33; y < size; y += 48) {
+  ctx.fillStyle = "#fff8d6";
+  for (let y = 24; y < size; y += 44) {
+    for (let x = 24; x < size; x += 44) {
       ctx.beginPath();
-      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.arc(x, y, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -102,7 +93,7 @@ function createFestiveTieTexture(size = 256) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 3);
+  tex.repeat.set(3, 3);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -131,7 +122,7 @@ function createNoseBumpTexture(size = 128) {
   return tex;
 }
 
-// Детализированный сидящий золотистый ретривер в шапочке Санты и новогоднем галстуке
+// Детализированный сидящий золотистый ретривер в шапочке Санты и классическом новогоднем галстуке
 function makeGoldenRetriever() {
   const dog = new THREE.Group();
 
@@ -207,15 +198,18 @@ function makeGoldenRetriever() {
   });
   const tieFabricMat = new THREE.MeshStandardMaterial({
     map: tieTex,
-    bumpMap: tieTex,
-    bumpScale: 0.006,
-    roughness: 0.55,
-    metalness: 0.12
+    roughness: 0.42,
+    metalness: 0.15
   });
-  const goldBellMat = new THREE.MeshStandardMaterial({
-    color: 0xf5c84c,
-    roughness: 0.25,
-    metalness: 0.75
+  const shirtCollarMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.45,
+    metalness: 0.05
+  });
+  const goldClipMat = new THREE.MeshStandardMaterial({
+    color: 0xf7cf52,
+    roughness: 0.2,
+    metalness: 0.85
   });
 
   // Материалы для выразительных живых глаз
@@ -263,79 +257,97 @@ function makeGoldenRetriever() {
   ellipsoid(dog, coatGold, [0, -0.24, 0.88], [0.44, 0.40, 0.50], [0.24, 0, 0], 24);
   ellipsoid(dog, coatMain, [0, 0.12, 1.46], [0.35, 0.35, 0.34], [-0.12, 0, 0], 28);
 
-  // Пышная грудка
+  // Пышная грудка (сделана чуть компактнее спереди, чтобы галстук лежал поверх шерсти)
   const chestGroup = new THREE.Group();
-  chestGroup.position.set(0, 0.26, 1.06);
+  chestGroup.position.set(0, 0.24, 1.06);
   dog.add(chestGroup);
 
-  ellipsoid(chestGroup, coatChest, [0, 0.05, -0.02], [0.42, 0.32, 0.46], [-0.18, 0, 0], 28);
+  ellipsoid(chestGroup, coatChest, [0, 0.03, -0.02], [0.41, 0.29, 0.45], [-0.18, 0, 0], 28);
 
   const chestTufts = [
-    [0, 0.22, 0.24, 0.13, 0.16, 0.09, [1.65, 0, 0]],
-    [-0.15, 0.19, 0.20, 0.12, 0.15, 0.08, [1.62, 0, -0.18]],
-    [0.15, 0.19, 0.20, 0.12, 0.15, 0.08, [1.62, 0, 0.18]],
-    [0, 0.26, 0.02, 0.14, 0.18, 0.10, [1.72, 0, 0.05]],
-    [-0.17, 0.22, -0.02, 0.12, 0.16, 0.09, [1.68, 0, -0.22]],
-    [0.17, 0.22, -0.02, 0.12, 0.16, 0.09, [1.68, 0, 0.22]],
-    [0, 0.27, -0.22, 0.15, 0.19, 0.10, [1.78, 0, -0.06]],
-    [-0.14, 0.24, -0.25, 0.12, 0.17, 0.09, [1.75, 0, -0.15]],
-    [0.14, 0.24, -0.25, 0.12, 0.17, 0.09, [1.75, 0, 0.15]],
-    [0, 0.23, -0.42, 0.13, 0.16, 0.09, [1.85, 0, 0.04]]
+    [-0.19, 0.17, 0.20, 0.11, 0.14, 0.08, [1.62, 0, -0.22]],
+    [0.19, 0.17, 0.20, 0.11, 0.14, 0.08, [1.62, 0, 0.22]],
+    [-0.21, 0.20, -0.02, 0.11, 0.15, 0.08, [1.68, 0, -0.25]],
+    [0.21, 0.20, -0.02, 0.11, 0.15, 0.08, [1.68, 0, 0.25]],
+    [-0.18, 0.21, -0.25, 0.11, 0.15, 0.08, [1.75, 0, -0.18]],
+    [0.18, 0.21, -0.25, 0.11, 0.15, 0.08, [1.75, 0, 0.18]]
   ];
   for (const [tx, ty, tz, sx, sy, sz, rot] of chestTufts) {
     furTuft(chestGroup, coatChest, [tx, ty, tz], [sx, sy, sz], rot);
   }
 
   for (let i = -3; i <= 3; i++) {
-    const angle = i * 0.36;
+    if (i === 0) continue;
+    const angle = i * 0.38;
     const nx = Math.sin(angle) * 0.34;
     const ny = Math.cos(angle) * 0.32 + 0.12;
-    furTuft(dog, coatChest, [nx, ny, 1.46], [0.09, 0.14, 0.07], [1.7, 0, -angle]);
+    furTuft(dog, coatChest, [nx, ny, 1.46], [0.085, 0.13, 0.065], [1.7, 0, -angle]);
   }
 
-  // Новогодний галстук на шее и грудке
-  const tieCollar = new THREE.Mesh(
-    new THREE.TorusGeometry(0.365, 0.032, 12, 36),
+  // =========================================================================
+  // КЛАССИЧЕСКИЙ ЧЕЛОВЕЧЕСКИЙ НОВОГОДНИЙ ГАЛСТУК (воротничок, узел, длинная лопасть)
+  // =========================================================================
+  const tieNeckBand = new THREE.Mesh(
+    new THREE.TorusGeometry(0.355, 0.022, 10, 36),
     tieFabricMat
   );
-  tieCollar.position.set(0, 0.13, 1.45);
-  tieCollar.rotation.set(-0.14, 0, 0);
-  dog.add(tieCollar);
+  tieNeckBand.position.set(0, 0.13, 1.45);
+  tieNeckBand.rotation.set(-0.14, 0, 0);
+  dog.add(tieNeckBand);
 
   const tiePivot = new THREE.Group();
-  tiePivot.position.set(0, 0.48, 1.41);
-  tiePivot.rotation.set(-0.18, 0, 0);
+  tiePivot.position.set(0, 0.48, 1.43);
   dog.add(tiePivot);
 
-  // Узел галстука
-  ellipsoid(tiePivot, tieFabricMat, [0, 0.02, -0.02], [0.075, 0.055, 0.068], [0, 0, 0], 18);
+  // Белые уголки рубашечного воротничка по бокам от узла
+  for (const side of [-1, 1]) {
+    const collarWing = new THREE.Mesh(
+      new THREE.BoxGeometry(0.13, 0.022, 0.085),
+      shirtCollarMat
+    );
+    collarWing.position.set(side * 0.085, 0.015, 0.015);
+    collarWing.rotation.set(0.25, side * 0.35, side * -0.45);
+    tiePivot.add(collarWing);
+  }
 
-  // Золотой бубенчик под узлом галстука
-  const bell = ellipsoid(tiePivot, goldBellMat, [0, 0.055, -0.07], [0.032, 0.032, 0.032], [0, 0, 0], 16);
-  ellipsoid(tiePivot, lipMat, [0, 0.082, -0.075], [0.012, 0.008, 0.012], [0, 0, 0], 10);
+  // Объёмный треугольный узел галстука
+  const knotGeo = new THREE.ConeGeometry(0.082, 0.13, 4);
+  const tieKnot = new THREE.Mesh(knotGeo, tieFabricMat);
+  tieKnot.position.set(0, 0.045, -0.01);
+  tieKnot.rotation.set(Math.PI, Math.PI * 0.25, 0);
+  tieKnot.scale.set(1.15, 1.0, 0.72);
+  tiePivot.add(tieKnot);
 
-  // Лопасть (полотно) галстука, аккуратно лежащая поверх пушистой грудки
+  // Длинная широкая лопасть галстука, свисающая поверх груди между передними лапами
   const tieBladeShape = new THREE.Shape();
-  tieBladeShape.moveTo(-0.042, 0);
-  tieBladeShape.lineTo(0.042, 0);
-  tieBladeShape.lineTo(0.095, -0.44);
-  tieBladeShape.lineTo(0, -0.55);
-  tieBladeShape.lineTo(-0.095, -0.44);
+  tieBladeShape.moveTo(-0.048, 0);
+  tieBladeShape.lineTo(0.048, 0);
+  tieBladeShape.lineTo(0.125, -0.68);
+  tieBladeShape.lineTo(0, -0.84);
+  tieBladeShape.lineTo(-0.125, -0.68);
   tieBladeShape.closePath();
 
   const tieBladeGeo = new THREE.ExtrudeGeometry(tieBladeShape, {
-    depth: 0.018,
+    depth: 0.024,
     bevelEnabled: true,
     bevelSegments: 3,
     steps: 1,
     bevelSize: 0.008,
     bevelThickness: 0.008
   });
+
   const tieBlade = new THREE.Mesh(tieBladeGeo, tieFabricMat);
-  // Разворачиваем лопасть так, чтобы она спускалась по +Y/-Z вдоль груди
-  tieBlade.position.set(0, 0.035, -0.06);
-  tieBlade.rotation.set(Math.PI * 0.42, 0, 0);
+  tieBlade.position.set(0, 0.042, -0.05);
+  tieBlade.rotation.set(Math.PI * 0.43, 0, 0);
   tiePivot.add(tieBlade);
+
+  // Золотой зажим для галстука посередине полотна
+  const tieClip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.145, 0.024, 0.032),
+    goldClipMat
+  );
+  tieClip.position.set(0, -0.36, 0.015);
+  tieBlade.add(tieClip);
 
   // 2. Передние лапы
   for (const side of [-1, 1]) {
@@ -416,13 +428,12 @@ function makeGoldenRetriever() {
   furTuft(headGroup, coatChest, [-0.34, -0.02, -0.14], [0.09, 0.14, 0.08], [2.1, 0, -0.4]);
   furTuft(headGroup, coatChest, [0.34, -0.02, -0.14], [0.09, 0.14, 0.08], [2.1, 0, 0.4]);
 
-  // Праздничная шапочка Санты (слегка набок на макушке, с пушистой опушкой и помпоном)
+  // Праздничная шапочка Санты
   const hatGroup = new THREE.Group();
   hatGroup.position.set(-0.04, 0.0, 0.34);
   hatGroup.rotation.set(-0.18, 0.16, 0.08);
   headGroup.add(hatGroup);
 
-  // Белый пушистый ободок шапки (состоит из множества мягких пушистых шариков)
   const brimCount = 18;
   for (let i = 0; i < brimCount; i++) {
     const a = (i / brimCount) * Math.PI * 2;
@@ -432,7 +443,6 @@ function makeGoldenRetriever() {
     ellipsoid(hatGroup, santaFluffMat, [bx, by, 0], [r, r, r * 0.85], [0, 0, 0], 14);
   }
 
-  // Красный бархатный колпак, изогнутый набок к левому уху
   const hatBase = new THREE.Mesh(
     new THREE.ConeGeometry(0.26, 0.44, 24),
     santaVelvetMat
@@ -441,8 +451,7 @@ function makeGoldenRetriever() {
   hatBase.rotation.set(Math.PI * 0.5, 0, 0.15);
   hatGroup.add(hatBase);
 
-  // Изгиб колпака в сторону
-  const hatBend = ellipsoid(hatGroup, santaVelvetMat, [-0.11, -0.03, 0.39], [0.13, 0.13, 0.16], [0.1, -0.55, 0], 18);
+  ellipsoid(hatGroup, santaVelvetMat, [-0.11, -0.03, 0.39], [0.13, 0.13, 0.16], [0.1, -0.55, 0], 18);
   const hatTip = new THREE.Mesh(
     new THREE.ConeGeometry(0.11, 0.26, 20),
     santaVelvetMat
@@ -451,7 +460,6 @@ function makeGoldenRetriever() {
   hatTip.rotation.set(Math.PI * 0.5, 0, 1.15);
   hatGroup.add(hatTip);
 
-  // Пушистый белый помпон на кончике колпака (будет покачиваться при движении!)
   const pomponPivot = new THREE.Group();
   pomponPivot.position.set(-0.34, -0.07, 0.32);
   hatGroup.add(pomponPivot);
@@ -474,7 +482,7 @@ function makeGoldenRetriever() {
   ellipsoid(headGroup, muzzleMat, [-0.105, 0.42, -0.075], [0.135, 0.195, 0.125], [0.04, 0, 0.14], 22);
   ellipsoid(headGroup, muzzleMat, [0.105, 0.42, -0.075], [0.135, 0.195, 0.125], [0.04, 0, -0.14], 22);
 
-  // Мочка носа с ноздрями и влажным бликом
+  // Мочка носа
   const noseGroup = new THREE.Group();
   noseGroup.position.set(0, 0.60, 0.045);
   headGroup.add(noseGroup);
@@ -525,7 +533,7 @@ function makeGoldenRetriever() {
   ellipsoid(tongueGroup, tongueMat, [0, 0, 0], [0.092, 0.155, 0.036], [0, 0, 0], 20);
   ellipsoid(tongueGroup, mouthInnerMat, [0, 0.02, 0.028], [0.014, 0.10, 0.012], [0, 0, 0], 10);
 
-  // Висячие мягкие уши ретривера
+  // Висячие уши
   const ears = [];
   for (const side of [-1, 1]) {
     const earPivot = new THREE.Group();
@@ -617,11 +625,11 @@ function makeGoldenRetriever() {
 function createFireworksSystem(parentGroup) {
   const fireworks = [];
   const palettes = [
-    [0xffd54f, 0xff6f00, 0xfff8e1], // Золото и янтарь
-    [0xff4081, 0xf50057, 0xff80ab], // Малиново-розовый
-    [0x40c4ff, 0x00b0ff, 0xe1f5fe], // Небесно-голубой
-    [0x69f0ae, 0x00e676, 0xb9f6ca], // Изумрудный
-    [0xea80fc, 0xd500f9, 0xf3e5f5]  // Сиренево-фиолетовый
+    [0xffd54f, 0xff6f00, 0xfff8e1],
+    [0xff4081, 0xf50057, 0xff80ab],
+    [0x40c4ff, 0x00b0ff, 0xe1f5fe],
+    [0x69f0ae, 0x00e676, 0xb9f6ca],
+    [0xea80fc, 0xd500f9, 0xf3e5f5]
   ];
 
   const sparkGeo = new THREE.SphereGeometry(1, 6, 6);
@@ -631,7 +639,6 @@ function createFireworksSystem(parentGroup) {
     const count = 42;
     const particles = [];
 
-    // Яркая вспышка в центре залпа
     const flashMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
@@ -661,7 +668,6 @@ function createFireworksSystem(parentGroup) {
       mesh.renderOrder = 30;
       parentGroup.add(mesh);
 
-      // Сферическое распределение искр
       const u = Math.random();
       const v = Math.random();
       const theta = u * 2.0 * Math.PI;
@@ -688,7 +694,6 @@ function createFireworksSystem(parentGroup) {
   function update(dt) {
     nextSpawnTimer -= dt;
     if (nextSpawnTimer <= 0) {
-      // Взрываем салюты слева, справа и позади/выше ретривера, не закрывая морду
       const side = Math.random() > 0.5 ? 1 : -1;
       const bx = side * (0.95 + Math.random() * 0.95);
       const by = -0.5 + (Math.random() - 0.5) * 1.1;
@@ -713,7 +718,6 @@ function createFireworksSystem(parentGroup) {
         continue;
       }
 
-      // Вспышка быстро затухает в начале
       if (fw.flash.visible) {
         const flashT = Math.min(fw.age / 0.22, 1);
         fw.flash.material.opacity = 1 - flashT;
@@ -721,7 +725,6 @@ function createFireworksSystem(parentGroup) {
         if (flashT >= 1) fw.flash.visible = false;
       }
 
-      // Движение искр с торможением в воздухе и лёгкой гравитацией вниз (-Z)
       const drag = Math.pow(0.28, dt);
       const alpha = t < 0.65 ? 1.0 : Math.max(0, 1.0 - (t - 0.65) / 0.35);
 
@@ -734,7 +737,6 @@ function createFireworksSystem(parentGroup) {
         p.mesh.position.y += p.vy * dt;
         p.mesh.position.z += p.vz * dt;
 
-        // Мерцание искр на излёте
         const twinkle = 0.75 + 0.35 * Math.sin(fw.age * 28 + p.baseSize * 100);
         p.mesh.material.opacity = alpha * twinkle;
         p.mesh.scale.setScalar(p.baseSize * (1 - t * 0.55));
@@ -781,10 +783,8 @@ function buildScene() {
   retriever.position.set(0, 0, 0);
   content.add(retriever);
 
-  // Праздничные салюты вокруг ретривера
   const fireworksSystem = createFireworksSystem(content);
 
-  // Снежинки
   const flakes = [];
   const snowMaterial = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -818,25 +818,21 @@ function buildScene() {
     const dt = Math.min(clock.getDelta(), 0.05);
     elapsed += dt;
 
-    // Салюты
     fireworksSystem.update(dt);
 
-    // 1. Радостное виляние пушистым хвостом
     if (retriever.userData.tail) {
       retriever.userData.tail.rotation.z = -0.38 + Math.sin(elapsed * 7.2) * 0.44;
     }
 
-    // 2. Дыхание грудной клетки и лёгкое покачивание галстука
     if (retriever.userData.chest) {
       const breath = 1 + Math.sin(elapsed * 2.5) * 0.026;
       retriever.userData.chest.scale.set(breath, breath, 1);
     }
     if (retriever.userData.tie) {
-      retriever.userData.tie.rotation.x = -0.18 + Math.sin(elapsed * 2.5) * 0.035;
-      retriever.userData.tie.rotation.z = Math.sin(elapsed * 1.4) * 0.04;
+      retriever.userData.tie.rotation.x = Math.sin(elapsed * 2.5) * 0.03;
+      retriever.userData.tie.rotation.z = Math.sin(elapsed * 1.4) * 0.035;
     }
 
-    // 3. Живые наклоны головы, ушек и покачивание помпона на шапочке Санты
     if (retriever.userData.head) {
       const headYaw = Math.sin(elapsed * 1.25) * 0.085;
       const headTilt = 0.07 + Math.sin(elapsed * 0.85) * 0.055;
@@ -854,12 +850,10 @@ function buildScene() {
       }
     }
 
-    // 4. Движение язычка
     if (retriever.userData.tongue) {
       retriever.userData.tongue.scale.y = 1 + Math.sin(elapsed * 5.0) * 0.05;
     }
 
-    // 5. Моргание и движение глаз
     if (retriever.userData.eyes) {
       const blinkCycle = elapsed % 3.8;
       const isBlinking = blinkCycle > 3.64;
@@ -878,7 +872,6 @@ function buildScene() {
       }
     }
 
-    // Анимация снежинок
     for (const item of flakes) {
       const p = item.mesh.position;
       p.z -= item.speed * dt;
